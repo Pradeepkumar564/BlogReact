@@ -36,9 +36,43 @@ pipeline {
                     test -f frontend/package-lock.json
                     test -f frontend/Dockerfile
                     test -f docker-compose.yml
+                    test -f sonar-project.properties
 
                     echo "All required project files are present."
                 '''
+            }
+        }
+
+        stage('SonarQube Analysis') {
+            steps {
+                script {
+                    def scannerHome = tool 'SonarScanner'
+
+                    withSonarQubeEnv('BlogReact-SonarQube') {
+                        sh """
+                            set -eu
+                            ${scannerHome}/bin/sonar-scanner \
+                              -Dsonar.projectBaseDir=. \
+                              -Dsonar.projectKey=BlogReact \
+                              -Dsonar.projectName=BlogReact
+                        """
+                    }
+                }
+            }
+        }
+
+        stage('SonarQube Quality Gate') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    script {
+                        def qualityGate = waitForQualityGate()
+                        echo "SonarQube Quality Gate: ${qualityGate.status}"
+
+                        if (qualityGate.status != 'OK') {
+                            error "SonarQube Quality Gate failed. Deployment stopped."
+                        }
+                    }
+                }
             }
         }
 
@@ -275,7 +309,7 @@ pipeline {
 
     post {
         success {
-            echo 'SUCCESS: BlogReact CI/CD pipeline completed. Images pushed to Nexus and ECR, and EKS deployment verified.'
+            echo 'SUCCESS: BlogReact CI/CD pipeline completed. SonarQube Quality Gate passed, images pushed to Nexus and ECR, and EKS deployment verified.'
         }
 
         failure {
