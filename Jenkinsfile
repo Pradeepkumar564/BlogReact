@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -281,26 +280,31 @@ pipeline {
                         export AWS_EC2_METADATA_DISABLED=true
 
                         echo "Checking backend rollout..."
-
                         kubectl rollout status deployment/backend \
                             -n "$K8S_NAMESPACE" \
                             --timeout=180s
 
                         echo "Checking frontend rollout..."
-
                         kubectl rollout status deployment/frontend \
                             -n "$K8S_NAMESPACE" \
                             --timeout=180s
 
                         echo "Checking application pods..."
-
                         kubectl get pods -n "$K8S_NAMESPACE"
 
                         echo "Checking application services..."
-
                         kubectl get services -n "$K8S_NAMESPACE"
 
-                        echo "EKS deployment completed successfully."
+                        echo "Checking MySQL StatefulSet..."
+                        kubectl get statefulset mysql -n "$K8S_NAMESPACE"
+
+                        echo "Checking database Persistent Volume Claims..."
+                        kubectl get pvc -n "$K8S_NAMESPACE"
+
+                        echo "Checking Persistent Volumes..."
+                        kubectl get pv
+
+                        echo "EKS deployment and database storage verification completed."
                     '''
                 }
             }
@@ -309,7 +313,7 @@ pipeline {
 
     post {
         success {
-            echo 'SUCCESS: BlogReact CI/CD pipeline completed. SonarQube Quality Gate passed, images pushed to Nexus and ECR, and EKS deployment verified.'
+            echo 'SUCCESS: BlogReact CI/CD pipeline completed. SonarQube Quality Gate passed, images pushed to Nexus and ECR, and EKS deployment and database storage verified.'
         }
 
         failure {
