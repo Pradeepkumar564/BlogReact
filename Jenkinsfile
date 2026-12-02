@@ -160,20 +160,20 @@ pipeline {
                         set +x
 
                         echo "$NEXUS_PASSWORD" | docker login \
-                            host.docker.internal:8083 \
+                            localhost:8083 \
                             --username "$NEXUS_USERNAME" \
                             --password-stdin
 
                         docker tag blogreact-backend:ci \
-                            host.docker.internal:8083/blogreact-backend:${BUILD_NUMBER}
+                            localhost:8083/blogreact-backend:${BUILD_NUMBER}
 
                         docker tag blogreact-frontend:ci \
-                            host.docker.internal:8083/blogreact-frontend:${BUILD_NUMBER}
+                            localhost:8083/blogreact-frontend:${BUILD_NUMBER}
 
-                        docker push host.docker.internal:8083/blogreact-backend:${BUILD_NUMBER}
-                        docker push host.docker.internal:8083/blogreact-frontend:${BUILD_NUMBER}
+                        docker push localhost:8083/blogreact-backend:${BUILD_NUMBER}
+                        docker push localhost:8083/blogreact-frontend:${BUILD_NUMBER}
 
-                        docker logout host.docker.internal:8083
+                        docker logout localhost:8083
                     '''
                 }
             }
